@@ -1,5 +1,21 @@
 #!/usr/bin/env python3
-"""news-image-20261125 — v2 END OF DAY edition (built from v1 Candidate B).
+"""news-image-20261125 — v3 FACT-CLEANUP edition (built from v2.1).
+
+Same 1024x1024 layout as v2.1 (masthead -> region ribbon -> 6-stat band
+-> timeline -> heroes + map + index strip -> 10 minis -> ALSO -> DATE
+CHECK -> legend + sources), same Pillow-only deterministic build. v3
+changes ONLY facts per Fura's 26 Nov 16:19 WIB spec:
+- Huawei REMOVED everywhere (hero 3, stat 3, sub-headline) -> DATE CHECK
+  LEFT OUT; Shenzhou-24 promoted to hero 3 (docking 03:56 UTC — v2.1
+  timeline said 04:56, conflict flagged in BUILD_REPORT.md).
+- Ras Tanura/Riyadh corrected: hero 1 badge CLAIM, "4 drones destroyed,
+  no injuries"; stats "4 DRONES DOWNED" (15pt shrink floor — see
+  numbers_band) and "14 ECONOMIES".
+- Cairo fact 25 -> 21 injured; Hormuz mini head drops the "4th" count
+  (shortened to 2 lines at 14pt — see MINIS note); Kyiv overnight
+  strikes become mini 4 (EUROPE); DATE CHECK LEFT OUT grows to 7 items
+  (11pt body to fit 4 rows in the 72px box).
+NO submit, NO commit, NO bundle, NO kit, NO keypair, NO network.
 
 1024x1024 PNG broadsheet, Python + Pillow, deterministic (no network, no
 clock, no randomness). Every drawn text line is tracked as a box; overflow,
@@ -140,24 +156,24 @@ class Audit:
 # facts <= ~100 chars (2 lines at 12.5pt full width). "illustration":
 # vector panel drawn on the left of the card (see hero_illustration).
 HEROES = [
-    {"tag": "MIDDLE EAST · SECURITY", "badge": "CONFIRMED",
+    {"tag": "MIDDLE EAST · SECURITY", "badge": "CLAIM",
      "region": "MIDDLE EAST", "src": "SPA · Reuters · Al Jazeera",
-     "head": "Houthis hit Ras Tanura refinery, strike Riyadh",
-     "fact": "Refinery damaged, financial district struck; 11 injured. "
-             "Yemen strikes reach Saudi oil heartland.",
+     "head": "Houthis claim drone strike on Ras Tanura refinery & Riyadh",
+     "fact": "Coalition says 4 drones destroyed with no injuries "
+             "reported; Brent oil jumps +3.7% to $94.61.",
      "illustration": "refinery"},
     {"tag": "AFRICA · DISASTER", "badge": "CONFIRMED",
      "region": "AFRICA", "src": "Egypt Interior Min. · Reuters · AFP",
      "head": "Fuel tanker overturns & explodes on Cairo Ring Road",
-     "fact": "31 killed, 25 injured in the blast and fire. Ring Road "
+     "fact": "31 killed, 21 injured in the blast and fire. Ring Road "
              "closed as crews clear the wreckage.",
      "illustration": "blast"},
-    {"tag": "USA / CHINA · TECH", "badge": "CONFIRMED",
-     "region": "EAST ASIA", "src": "Reuters · AP · US DOJ",
-     "head": "Huawei convicted on 10 of 12 counts in US trial",
-     "fact": "Bank fraud, sanctions, trade secrets. Acquitted on "
-             "racketeering counts; Huawei to appeal.",
-     "illustration": "court"},
+    {"tag": "CHINA · SPACE", "badge": "CONFIRMED",
+     "region": "EAST ASIA", "src": "Wires",
+     "head": "Shenzhou-24 docks at Tiangong; 1st Pakistani in space",
+     "fact": "Docks 03:56 UTC; Muhammad Zeeshan Ali becomes 1st "
+             "Pakistani in space.",
+     "illustration": "rocket"},
 ]
 
 # Minis 4-13. Heads MUST be <=2 lines at 14pt in 174px (~42 chars —
@@ -165,10 +181,10 @@ HEROES = [
 # lines at 12pt in 174px (~48 chars). Sources: "Wires" where Fura gave
 # no outlet (never invented). Taka sign replaced by "TK" (see header).
 MINIS = [
-    {"num": 4, "kick": "SPACE", "badge": "CONFIRMED",
-     "region": "EAST ASIA", "icon": "rocket", "src": "Wires",
-     "head": "Shenzhou-24: 1st Pakistani in space",
-     "fact": "Muhammad Zeeshan Ali flies to Tiangong station."},
+    {"num": 4, "kick": "UKRAINE", "badge": "CONFIRMED",
+     "region": "EUROPE", "icon": "missile", "src": "Wires",
+     "head": "Kyiv hit by overnight missile strikes",
+     "fact": "Power cut in 5 regions; mall struck, 3 wounded."},
     {"num": 5, "kick": "GAZA", "badge": "REPORTED",
      "region": "MIDDLE EAST", "icon": "flame", "src": "Wires",
      "head": "Gaza strike kills Hamas security chief",
@@ -185,9 +201,14 @@ MINIS = [
      "region": "OCEANIA", "icon": "scale", "src": "Reuters · AP",
      "head": "Australia & Solomons sign security treaty",
      "fact": "Canberra is primary partner; China pact ends."},
+    # V3: Fura's head "IRGC claims LNG carrier & tanker hit mines in
+    # Hormuz" (53 chars) wraps to 3 lines at 14pt in 174px, so the head
+    # below drops only "in Hormuz" — the kick HORMUZ + region keep the
+    # location, and every other fact word (IRGC, claims, LNG carrier,
+    # tanker, mines) is kept verbatim. The "4th" count is gone.
     {"num": 9, "kick": "HORMUZ", "badge": "CLAIM",
      "region": "MIDDLE EAST", "icon": "ship", "src": "Wires · CENTCOM",
-     "head": "Iran claims 4th tanker hit mine in Hormuz",
+     "head": "IRGC claims LNG carrier & tanker hit mines",
      "fact": "CENTCOM denies it: routes cleared, mine-free."},
     {"num": 10, "kick": "USA", "badge": "CONFIRMED",
      "region": "N. AMERICA", "icon": "pct", "src": "Reuters",
@@ -238,8 +259,8 @@ ALSO = [
 # U+09F3 is absent from Liberation/DejaVu (tofu) — TK used instead.
 NUMBERS = [
     ("31 DEAD", ["Cairo Ring Road", "tanker blast"]),
-    ("11 INJURED", ["Riyadh & Ras Tanura", "Houthi strikes"]),
-    ("10 OF 12", ["Huawei US federal", "trial counts"]),
+    ("4 DRONES DOWNED", ["Intercepted near", "Ras Tanura"]),
+    ("14 ECONOMIES", ["Targeted by new", "US tariffs"]),
     ("1ST PAKISTANI", ["Astronaut on", "Shenzhou-24"]),
     ("TK 17,000", ["Bangladesh garment", "wage hike"]),
     (">€570M", ["EU & UK fragrance", "cartel fine"]),
@@ -269,11 +290,15 @@ LAND = {
            (126, -14), (118, -20)],
 }
 # (story, lon, lat, dx, dy) — dx/dy nudge clustered pins apart; a leader
-# line joins the true point to a nudged pin. V2: map is 492px wide but
-# only 112px tall, so Europe/Middle East pins are stacked within ~20px —
-# nudges up to +-30px are used there. Iowa pin is state-level approx
-# (Fura gave "Iowa" only); Huawei pin is the Brooklyn trial (-74, 40.7);
-# #20 (Russian deaths) is pinned on the eastern front (37.8E, 48N).
+# line joins the true point to a nudged pin. V3: #3 moves to Jiuquan
+# (100E, 41N, Shenzhou launch site — old pin 4 slot); #4 moves to Kyiv
+# (30.5E, 50.4N), which shares its TRUE point with #25 ("Kyiv asks NATO
+# for 40 jets") — parked apart with leader lines (#4 nudge -26,-2 vs
+# #25 -14,+1; full 30-pin pairwise check: closest pair is the
+# pre-existing v2.1 (1,9) at 11.7px; #4's closest neighbour is #25 at
+# 12.4px. NOTE: first choice (8,-20) put #4 4.8px from #28 Estonia and
+# was rejected — the (8,-20) slot is #28's neighbourhood, not free.)
+# Iowa pin is state-level approx (Fura gave "Iowa" only).
 PINS = [
     # V2 round 2: first nudges still left the Europe/Middle East cluster
     # (21 pins in an 81x24px box) stacked. New nudges park each pin on
@@ -281,7 +306,7 @@ PINS = [
     # by pairwise distance in the build notes); leader lines join the
     # true point to the parked pin.
     (1, 50.0, 26.6, 30, 16), (2, 31.2, 30.0, -45, 18),
-    (3, -74.0, 40.7, -16, -14), (4, 100.0, 41.0, 0, -12),
+    (3, 100.0, 41.0, 0, -12), (4, 30.5, 50.4, -26, -2),
     (5, 34.5, 31.5, 0, 22), (6, 90.4, 23.8, 10, 10),
     (7, -93.0, 42.0, 0, 0), (8, 160.0, -9.0, 0, 0),
     (9, 56.0, 26.0, 33, 19), (10, -77.0, 38.9, 14, 12),
@@ -299,12 +324,17 @@ PINS = [
 
 # Map index (real story numbers grouped by region — Fura's "1-5 Middle
 # East…" ranges were an example only; these are the ACTUAL numbers).
-# Ranges compress consecutive runs (22-28 = 22,23,24,25,26,27,28).
+# V3: EAST ASIA loses 4 (Shenzhou is hero 3, EAST ASIA) -> "3";
+# EUROPE gains 4 (mini 4 Kyiv) -> "4·12·14·16·20·22-28". The range
+# uses a hyphen, not the v2 en dash: at 10pt the en-dash form measures
+# 94.5px vs the 92.8px Audit cap for the EUROPE cell (label 42.2px +
+# numbers must fit 164px); the hyphen form is 92.3px and fits, ending
+# at 159.5px in the 164px cell. WORLD & SPACE stays "30".
 REGION_INDEX = [
-    ("EUROPE", "12·14·16·20·22–28"),
+    ("EUROPE", "4·12·14·16·20·22-28"),
     ("MIDDLE EAST", "1·5·9·13·15·21"),
     ("AFRICA", "2·19"),
-    ("EAST ASIA", "3·4"),
+    ("EAST ASIA", "3"),
     ("SOUTH ASIA", "6·18"),
     ("N. AMERICA", "7·10"),
     ("LATIN AMERICA", "29"),
@@ -401,6 +431,24 @@ def hero_illustration(draw, kind, x0, y0, w, h):
         draw.ellipse([x0 + 16, y0 + 38, x0 + 26, y0 + 46], fill=(26, 26, 26))
         draw.ellipse([x0 + 58, y0 + 38, x0 + 68, y0 + 46], fill=(26, 26, 26))
         draw.rectangle([x0, y0 + h - 3, x0 + w, y0 + h], fill=(26, 26, 26))
+    elif kind == "rocket":  # V3 Shenzhou-24: rocket + orbit ring, space
+        draw.rectangle([x0, y0, x0 + w, y0 + h], fill=(12, 24, 48))
+        for sx, sy in ((6, 6), (20, 12), (88, 8), (76, 20), (12, 30),
+                       (90, 34), (34, 4)):
+            draw.ellipse([x0 + sx, y0 + sy, x0 + sx + 2, y0 + sy + 2],
+                         fill=WHITE)
+        draw.ellipse([x0 + 8, y0 + 4, x0 + w - 8, y0 + h - 4],
+                     outline=(255, 176, 0), width=2)
+        draw.ellipse([x0 + 4, y0 + h - 16, x0 + 20, y0 + h - 2],
+                     fill=(120, 140, 160))
+        draw.polygon([(x0 + 56, y0 + 6), (x0 + 63, y0 + 15),
+                      (x0 + 59, y0 + 27), (x0 + 52, y0 + 18)], fill=WHITE)
+        draw.polygon([(x0 + 52, y0 + 18), (x0 + 48, y0 + 24),
+                      (x0 + 53, y0 + 25)], fill=WHITE)
+        draw.polygon([(x0 + 59, y0 + 27), (x0 + 63, y0 + 24),
+                      (x0 + 60, y0 + 31)], fill=WHITE)
+        draw.polygon([(x0 + 53, y0 + 27), (x0 + 59, y0 + 27),
+                      (x0 + 56, y0 + 38)], fill=(255, 176, 0))
     elif kind == "court":  # courthouse, white pillars + gavel, navy panel
         draw.rectangle([x0, y0, x0 + w, y0 + h], fill=(31, 56, 100))
         draw.polygon([(x0 + 8, y0 + 16), (x0 + w - 8, y0 + 16),
@@ -521,8 +569,9 @@ def masthead(draw, tr):
     draw.line([24, 94, W - 24, 94], fill=INK, width=2)
     draw.line([24, 97, W - 24, 97], fill=INK, width=1)
     f_sub = load_font(False, 14, serif=True, italic=True)
-    sub = ("Houthis Strike Ras Tanura Refinery and Riyadh; Cairo Tanker "
-           "Blast Kills 31; Huawei Convicted on 10 of 12 Counts")
+    sub = ("Houthis Claim Drone Strike on Ras Tanura & Riyadh; Cairo "
+           "Tanker Blast Kills 31; Shenzhou-24 Docks, 1st Pakistani "
+           "in Space")
     lines = wrap_text(draw, sub, f_sub, 976)
     y = tr.put(draw, (24, 102), lines, f_sub, RED, cap=976, label="subdek")
     if len(lines) > 2:
@@ -562,10 +611,16 @@ def numbers_band(draw, tr, y0=174, h=60):
     # visible misalignment). Shifting each number down by
     # (max_ascent - its ascent) puts all six baselines at y0+29 while
     # every label line stays at y0+34 / y0+45, wording unchanged.
+    # V3: shrink floor extended 20 -> 15pt. "4 DRONES DOWNED" (15 chars)
+    # measures 198.9px at 20pt vs the ~152.7px column cap and fits only
+    # at 15pt (149.2px); "14 ECONOMIES" fits at 20pt (150.1px). The
+    # baseline alignment from v2.1 is unchanged (max_ascent - ascent
+    # shift, all baselines at y0+29) — the smaller font just shifts
+    # further down by the same rule, so all six columns stay aligned.
     cols = []
     for num, lab in NUMBERS:
         size = 27
-        while size > 20:
+        while size > 15:
             f_n = load_font(True, size)
             if draw.textlength(num, font=f_n) <= cw - 10:
                 break
@@ -591,9 +646,11 @@ def timeline(draw, tr, y0=240):
     # V2: FULL DAY 25 Nov (UTC), not the overnight window — the old
     # "OVERNIGHT CYCLE — 22:00-01:45 UTC" header contradicted END OF DAY.
     # Ticks use ONLY times sourced in RESEARCH.md (refresh section):
-    # Shenzhou docks 04:56 UTC, Hormuz claim 09:46, USTR tariffs ~13:00,
-    # UCL late kick-offs 19:00. Chess 14:00 / UCL early 16:45 omitted —
-    # their labels would collide with the 13:00 label at this width.
+    # Shenzhou docks 03:56 UTC per Fura's v3 spec (v2.1 said 04:56 —
+    # CONFLICT flagged in BUILD_REPORT.md), Hormuz claim 09:46, USTR
+    # tariffs ~13:00, UCL late kick-offs 19:00. Chess 14:00 / UCL early
+    # 16:45 omitted — their labels would collide with the 13:00 label
+    # at this width.
     f_h = load_font(True, 11)
     tr.put(draw, (24, y0), ["FULL DAY — 25 NOVEMBER 2026 (UTC)"], f_h, INK,
            label="tl-h")
@@ -603,7 +660,7 @@ def timeline(draw, tr, y0=240):
     tr.put(draw, (W - 24 - w, y0 + 1), [note], f_n, GREY, label="tl-note")
     y_line = y0 + 18
     draw.line([24, y_line, W - 24, y_line], fill=INK, width=2)
-    ticks = [(0.0, "00:00 Day opens"), (0.206, "04:56 Shenzhou docks"),
+    ticks = [(0.0, "00:00 Day opens"), (0.164, "03:56 Shenzhou docks"),
              (0.407, "09:46 Hormuz claim"),
              (0.542, "~13:00 Tariffs unveiled"),
              (0.792, "19:00 UCL late KOs"), (1.0, "24:00 Closed")]
@@ -801,11 +858,17 @@ def also_block(draw, tr, y0=836):
 def date_check(draw, tr, y0=922, h=72):
     # V2: the right-hand "NOT YET — AT 01:45 UTC" box is REMOVED entirely
     # (end-of-day edition: nothing is "not yet") and the LEFT OUT column
-    # widens to the full box in two columns. Fonts 10->12, header 11->13.
+    # widens to the full box in two columns. V3: body 12->11pt so 7
+    # items fit in 4 rows (see below); header stays 13pt.
     # The end-of-day closing line sits in the header, right-aligned.
+    # V3: LEFT OUT grows to 7 items (Huawei verdict + Riyadh tower
+    # strike added, both Tue 24 Nov). The 72px box holds 4 rows only at
+    # 11pt body (step 13px): rows start y0+21, last glyph bottom
+    # y0+71, 1px inside the box edge. Entries shortened only by
+    # dropping non-essential words; every date/number kept.
     draw.rectangle([24, y0, W - 24, y0 + h], fill=CARD, outline=INK, width=1)
     f_h = load_font(True, 13)
-    f_b = load_font(False, 12)
+    f_b = load_font(False, 11)
     tr.put(draw, (36, y0 + 5), ["DATE CHECK — LEFT OUT (NOT 25 NOV)"],
            f_h, RED, label="dc-hl")
     f_e = load_font(True, 11)
@@ -818,15 +881,17 @@ def date_check(draw, tr, y0=922, h=72):
         "Nvidia Monday surge (+30%) — Mon 23 Nov",
         "COP31 collapse — ended Sun 22 Nov",
         "Alcaraz ATP Finals title — Sun 22 Nov",
+        "Huawei verdict (10 of 12 counts) — Tue 24 Nov",
     ]
     right = [
         "Senegal AFCON ruling (CAS) — Tue 24 Nov",
         "Real Madrid 5–1 PSV, UCL — Tue 24 Nov",
+        "Riyadh tower strike (11 wounded) — Tue 24 Nov",
     ]
-    y = y0 + 24
+    y = y0 + 21
     for ln in left:
         y = tr.put(draw, (36, y), [ln], f_b, INK, cap=460, label="dc-l")
-    y = y0 + 24
+    y = y0 + 21
     for ln in right:
         y = tr.put(draw, (524, y), [ln], f_b, INK, cap=460, label="dc-r")
     return y0 + h
@@ -839,7 +904,7 @@ def footer(draw, tr, y0=994):
     w = draw.textlength(leg, font=f_l)
     tr.put(draw, ((W - w) / 2, y0), [leg], f_l, INK, label="legend")
     f_s = load_font(False, 9)
-    src = ("Sources: Reuters · AP · US DOJ · ISW · WHO · SPA · "
+    src = ("Sources: Reuters · AP · ISW · WHO · SPA · "
            "Al Jazeera · Egypt Interior Min. · AFP · Wires — "
            "25 Nov 2026 · END OF DAY EDITION")
     w = draw.textlength(src, font=f_s)
